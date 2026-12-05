@@ -124,6 +124,7 @@ def collate_fn(batch, tokenizer, max_length):
     prompt_encodings = tokenizer(prompts, padding=False, truncation=False)
     full_encodings = tokenizer(full_texts, padding=True, truncation=True, max_length=max_length, return_tensors="pt")
     labels = full_encodings["input_ids"].clone()
+    labels[full_encodings["attention_mask"] == 0] = -100
     for i, prompt_ids in enumerate(prompt_encodings["input_ids"]):
         labels[i, : len(prompt_ids)] = -100
     return {
